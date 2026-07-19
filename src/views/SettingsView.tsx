@@ -29,6 +29,17 @@ export function SettingsView() {
       </div>
 
       <div className="card" style={{ marginBottom: '1rem' }}>
+        <p className="card-label">iPhone</p>
+        <p className="iphone-tip" style={{ display: 'block' }}>
+          For the best experience: open in Safari → Share → Add to Home Screen. Your data
+          saves on this phone automatically.
+        </p>
+        <p className="card-sub" style={{ marginTop: 8 }}>
+          Swipe tables sideways to see more columns. Bottom tabs clear the home indicator.
+        </p>
+      </div>
+
+      <div className="card" style={{ marginBottom: '1rem' }}>
         <p className="card-label">Appearance</p>
         <div className="toolbar">
           <button

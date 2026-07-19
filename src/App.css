@@ -29,6 +29,10 @@
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
   --nav-h: 64px;
   --top-h: 64px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
   --shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
 }
 
@@ -52,6 +56,7 @@ html,
 body,
 #root {
   height: 100%;
+  height: 100dvh;
   margin: 0;
 }
 
@@ -60,6 +65,9 @@ body {
   background: var(--bg);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  touch-action: manipulation;
 }
 
 button,
@@ -68,27 +76,43 @@ select,
 textarea {
   font: inherit;
   color: inherit;
+  font-size: 16px; /* prevents iOS Safari zoom on focus */
+}
+
+button {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .layout {
   min-height: 100%;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding-bottom: var(--nav-h);
+  padding-bottom: calc(var(--nav-h) + var(--safe-bottom));
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
 }
 
 .topbar {
-  height: var(--top-h);
+  min-height: var(--top-h);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 1rem;
+  gap: 0.75rem;
+  padding: calc(0.35rem + var(--safe-top)) 1rem 0.5rem;
   border-bottom: 1px solid var(--border);
   background: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
   backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   position: sticky;
   top: 0;
   z-index: 40;
+}
+
+.topbar-left {
+  min-width: 0;
 }
 
 .brand {
@@ -105,6 +129,21 @@ textarea {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  min-width: 0;
+}
+
+.user-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 40vw;
+}
+
+.logout-btn {
+  flex-shrink: 0;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.5rem 0.75rem;
 }
 
 .save-pill {
@@ -134,12 +173,19 @@ textarea {
   bottom: 0;
   left: 0;
   right: 0;
-  height: var(--nav-h);
+  height: calc(var(--nav-h) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
   display: flex;
   background: #0a0a0a;
   border-top: 2px solid var(--red-header);
   z-index: 50;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.bottom-nav::-webkit-scrollbar {
+  display: none;
 }
 
 [data-theme='light'] .bottom-nav {
@@ -147,15 +193,16 @@ textarea {
 }
 
 .nav-item {
-  flex: 1;
-  min-width: 4.2rem;
+  flex: 1 0 auto;
+  min-width: 3.25rem;
+  min-height: 48px;
   border: none;
   background: transparent;
   color: rgba(255, 255, 255, 0.5);
-  font-size: 0.68rem;
+  font-size: 0.62rem;
   font-weight: 600;
   cursor: pointer;
-  padding: 0.35rem 0.25rem;
+  padding: 0.3rem 0.2rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -163,9 +210,21 @@ textarea {
   gap: 0.1rem;
 }
 
+.nav-mark {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  opacity: 0.85;
+}
+
 .nav-item.active {
   color: #fff;
   background: var(--red-header);
+}
+
+.nav-item.active .nav-mark {
+  opacity: 1;
 }
 
 .nav-full {
@@ -173,12 +232,16 @@ textarea {
 }
 
 @media (min-width: 900px) {
+  .nav-mark,
   .nav-short {
     display: none;
   }
   .nav-full {
     display: block;
     font-size: 0.75rem;
+  }
+  .nav-item {
+    min-width: 5.5rem;
   }
 }
 
@@ -197,13 +260,14 @@ textarea {
 .btn {
   border: none;
   border-radius: var(--radius-sm);
-  padding: 0.55rem 0.9rem;
+  padding: 0.65rem 1rem;
   font-weight: 600;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   cursor: pointer;
   background: var(--bg-card);
   border: 1px solid var(--border);
   color: var(--text);
+  min-height: 44px;
 }
 
 .btn.primary {
@@ -217,8 +281,9 @@ textarea {
 }
 
 .btn.sm {
-  padding: 0.35rem 0.65rem;
-  font-size: 0.75rem;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.8rem;
+  min-height: 40px;
 }
 
 .btn.block {
@@ -837,10 +902,12 @@ textarea {
 
 .tracker-scroll {
   overflow: auto;
-  max-height: calc(100vh - var(--top-h) - var(--nav-h) - 5rem);
+  max-height: calc(100vh - var(--top-h) - var(--nav-h) - 5.5rem);
+  max-height: calc(100dvh - var(--top-h) - var(--nav-h) - var(--safe-top) - var(--safe-bottom) - 5.5rem);
   border: 1px solid #333;
   background: #f4f4f4;
   border-radius: 2px;
+  -webkit-overflow-scrolling: touch;
 }
 
 .sheet {
@@ -1112,4 +1179,186 @@ textarea {
 .summary-row .date-col {
   background: #c41e3a !important;
   color: #fff;
+}
+
+/* ——— iPhone / mobile usability ——— */
+@media (max-width: 768px) {
+  .main {
+    padding: 0.75rem 0.65rem 1rem;
+  }
+
+  .page-title {
+    font-size: 1.45rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .hint {
+    display: none;
+  }
+
+  .toolbar {
+    gap: 0.4rem;
+    position: sticky;
+    top: calc(var(--top-h) + var(--safe-top));
+    z-index: 15;
+    background: var(--bg);
+    padding: 0.35rem 0;
+    margin-bottom: 0.5rem;
+  }
+
+  .card-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+  }
+
+  .card {
+    padding: 0.85rem;
+  }
+
+  .card-value {
+    font-size: 1.25rem;
+  }
+
+  .tracker-scroll,
+  .sheet-scroll {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    max-height: calc(100dvh - var(--top-h) - var(--nav-h) - var(--safe-top) - var(--safe-bottom) - 7rem);
+    border-radius: 8px;
+  }
+
+  .tracker-sheet .cell-input,
+  .tracker-sheet .inline-edit,
+  .tracker-sheet .cell-select,
+  .mp-cell-input,
+  .mp-select,
+  .input,
+  .field input,
+  .field select,
+  .field textarea {
+    font-size: 16px !important;
+    min-height: 40px;
+  }
+
+  .tracker-sheet td,
+  .tracker-sheet th {
+    min-height: 40px;
+  }
+
+  .mini-btn {
+    width: 1.6rem;
+    height: 1.6rem;
+    font-size: 0.85rem;
+  }
+
+  .mealplan-page .page-title {
+    font-size: 1.35rem;
+    letter-spacing: 0.08em;
+  }
+
+  .day-plan-banner {
+    padding: 0.7rem 0.5rem;
+    font-size: 0.85rem;
+  }
+
+  .day-plan-banner input {
+    font-size: 0.85rem;
+  }
+
+  .mp-targets {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mp-targets input {
+    width: 100%;
+    min-height: 40px;
+    font-size: 16px;
+  }
+
+  .workout-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .workout-card {
+    padding: 1rem;
+  }
+
+  .active-workout {
+    max-width: 100%;
+    padding-bottom: 0.5rem;
+  }
+
+  .set-row {
+    grid-template-columns: 2rem 1fr;
+    gap: 0.4rem;
+  }
+
+  .set-row > *:nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+
+  .set-row input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .rest-timer {
+    top: calc(var(--top-h) + var(--safe-top));
+  }
+
+  .rest-timer .time {
+    font-size: 2.75rem;
+  }
+
+  .finish-bar {
+    bottom: calc(var(--nav-h) + var(--safe-bottom) + 0.5rem);
+    flex-direction: column;
+  }
+
+  .finish-bar .btn {
+    width: 100%;
+  }
+
+  .auth-screen {
+    padding: calc(1rem + var(--safe-top)) 1rem calc(1.5rem + var(--safe-bottom));
+    align-items: flex-start;
+    padding-top: max(2rem, calc(var(--safe-top) + 1.5rem));
+  }
+
+  .auth-card {
+    width: 100%;
+    padding: 1.35rem;
+  }
+
+  .auth-form input {
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .iphone-tip {
+    display: block;
+  }
+}
+
+.iphone-tip {
+  display: none;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 768px) {
+  .iphone-tip {
+    display: block;
+  }
+}
+
+/* Larger phones / landscape */
+@supports (padding: max(0px)) {
+  .bottom-nav {
+    padding-left: max(0px, var(--safe-left));
+    padding-right: max(0px, var(--safe-right));
+  }
 }

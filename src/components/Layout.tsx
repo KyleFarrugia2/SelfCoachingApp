@@ -1,14 +1,14 @@
 import type { TabId } from '../types'
 import { useApp } from '../context/AppContext'
 
-const TABS: { id: TabId; label: string; short: string }[] = [
-  { id: 'dashboard', label: 'Dashboard', short: 'Home' },
-  { id: 'tracker', label: 'Daily Tracker', short: 'Track' },
-  { id: 'mealplan', label: 'Meal Plan', short: 'Meals' },
-  { id: 'training', label: 'Training', short: 'Train' },
-  { id: 'timeline', label: 'Timeline', short: 'Time' },
-  { id: 'summary', label: 'Weekly Summary', short: 'Week' },
-  { id: 'settings', label: 'Settings', short: 'More' },
+const TABS: { id: TabId; label: string; short: string; mark: string }[] = [
+  { id: 'dashboard', label: 'Dashboard', short: 'Home', mark: 'H' },
+  { id: 'tracker', label: 'Daily Tracker', short: 'Track', mark: 'T' },
+  { id: 'mealplan', label: 'Meal Plan', short: 'Meals', mark: 'M' },
+  { id: 'training', label: 'Training', short: 'Train', mark: 'W' },
+  { id: 'timeline', label: 'Timeline', short: 'Time', mark: 'L' },
+  { id: 'summary', label: 'Weekly Summary', short: 'Week', mark: 'S' },
+  { id: 'settings', label: 'Settings', short: 'More', mark: '···' },
 ]
 
 interface Props {
@@ -23,16 +23,16 @@ export function Layout({ active, onChange, children }: Props) {
   return (
     <div className="layout">
       <header className="topbar">
-        <div>
+        <div className="topbar-left">
           <p className="brand">Self Coaching</p>
           <p className="user-line">
-            {user?.displayName}
+            <span className="user-name">{user?.displayName}</span>
             <span className={`save-pill ${saveStatus}`}>
               {saveStatus === 'saving' ? 'Saving…' : saveStatus === 'saved' ? 'Saved' : ''}
             </span>
           </p>
         </div>
-        <button type="button" className="btn ghost sm" onClick={logout}>
+        <button type="button" className="btn ghost sm logout-btn" onClick={logout}>
           Log out
         </button>
       </header>
@@ -46,7 +46,11 @@ export function Layout({ active, onChange, children }: Props) {
             type="button"
             className={`nav-item ${active === t.id ? 'active' : ''}`}
             onClick={() => onChange(t.id)}
+            aria-current={active === t.id ? 'page' : undefined}
           >
+            <span className="nav-mark" aria-hidden>
+              {t.mark}
+            </span>
             <span className="nav-short">{t.short}</span>
             <span className="nav-full">{t.label}</span>
           </button>
